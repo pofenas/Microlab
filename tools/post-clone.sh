@@ -55,21 +55,30 @@ setup_writable ()
 
     if getent group "$WEB_GROUP" >/dev/null 2>&1
     then
-        chgrp -R "$WEB_GROUP" "$writable"
-        chmod -R 775 "$writable"
-        find "$writable" -type d -exec chmod g+s {} +
+        if chgrp -R "$WEB_GROUP" "$writable" 2>/dev/null
+        then
+            log "Grupo '$WEB_GROUP' aplicado a writable/."
+        else
+            echo "No se pudo cambiar el grupo sin privilegios; reintentando con sudo..."
+            if ! sudo chgrp -R "$WEB_GROUP" "$writable"
+            then
+                echo "Aviso: no se pudo aplicar el grupo '$WEB_GROUP' a writable/."
+            fi
+        fi
+
+        chmod -R 775 "$writable" 2>/dev/null || true
+        find "$writable" -type d -exec chmod g+s {} + 2>/dev/null || true
 
         if ! id -nG "$USER" | grep -qw "$WEB_GROUP"
         then
             echo "Aviso: tu usuario no está en el grupo '$WEB_GROUP'."
-            echo "Añádelo con: sudo usermod -aG $WEB_GROUP $USER  y vuelve a iniciar sesión."
+            echo "Para futuras ejecuciones: sudo usermod -aG $WEB_GROUP $USER y vuelve a iniciar sesión."
         fi
     else
         echo "Aviso: el grupo '$WEB_GROUP' no existe. Se aplican permisos sin grupo."
-        chmod -R 775 "$writable"
+        chmod -R 775 "$writable" 2>/dev/null || true
     fi
    }
-
 setup_env ()
    {
     log "Comprobando .env..."
