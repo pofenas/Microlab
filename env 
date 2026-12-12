@@ -1,0 +1,6 @@
+database.default.hostname = localhost
+database.default.database = demo
+database.default.username = software
+database.default.password = occipital
+database.default.DBDriver = Postgre
+database.default.port     = 5432
