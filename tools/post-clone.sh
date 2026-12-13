@@ -95,10 +95,16 @@ setup_env ()
 run_database ()
    {
     log "Aplicando migraciones..."
-    php "$PROJECT_ROOT/spark" migrate
+    if ! php "$PROJECT_ROOT/spark" migrate
+       then
+        die "Falló la migración. Revisa la conexión y las migraciones."
+       fi
 
     log "Sembrando datos mínimos..."
-    php "$PROJECT_ROOT/spark" db:seed "$SEED_CLASS"
+    if ! php "$PROJECT_ROOT/spark" db:seed "$SEED_CLASS"
+       then
+        die "Falló el seeder '$SEED_CLASS'. Revisa el orden de inserción y las FK."
+       fi
 
     log "Estado de migraciones:"
     php "$PROJECT_ROOT/spark" migrate:status

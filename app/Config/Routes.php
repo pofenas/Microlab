@@ -2,16 +2,39 @@
 
 use CodeIgniter\Router\RouteCollection;
 
-/**
- * @var RouteCollection $routes
- */
+/** @var RouteCollection $routes */
 $routes->setDefaultNamespace('App\Controllers');
 $routes->setDefaultController('Demo');
 $routes->setDefaultMethod('index');
-$routes->get('/logout', static function() {
-    session()->destroy();
-    return redirect()->to('/demo');
-});
-$routes->post('grupos/mtm/get',    'Grupos::manyToManyGet');
-$routes->post('grupos/mtm/add',    'Grupos::manyToManyAdd');
-$routes->post('grupos/mtm/remove', 'Grupos::manyToManyRemove');
+
+$routes->get('logout', static function ()
+    {
+        session()->destroy();
+        return redirect()->to('/demo');
+    });
+
+$crudControllers = [
+    ['nombre' => 'Grupos',      'mtm' => 'mtm'],
+    ['nombre' => 'Permisos',    'mtm' => ''],
+    ['nombre' => 'Usuarios',    'mtm' => ''],
+];
+
+foreach ($crudControllers as $item)
+   {
+    $controller = $item['nombre'];
+    $uri        = $item['uri'] ?? strtolower($controller);
+
+    $routes->get($uri, $controller . '::index');
+    $routes->post($uri . '/save', $controller . '::save');
+    $routes->post($uri . '/delete', $controller . '::delete');
+
+    if ($item['mtm'] === 'mtm')
+       {
+        $routes->group($uri . '/mtm', static function ($routes) use ($controller)
+            {
+                $routes->post('get', $controller . '::manyToManyGet');
+                $routes->post('add', $controller . '::manyToManyAdd');
+                $routes->post('remove', $controller . '::manyToManyRemove');
+            });
+       }
+   }
