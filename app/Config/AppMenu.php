@@ -27,31 +27,42 @@ class AppMenu extends BaseConfig
 
         ['Inicio',      '/',               ''],
 
-        // Grupo: Grupo1
+        // Pacientes: introducir, consultar, recuperar, editar filiaciones
         [
-            'Grupo1',
+            'Pacientes',
             [
-                ['Accion1',    '/Accion1','permiso para accion1'],
+                ['Introducción',    '/Accion1','Introducir'],
                 ['Accion2',    '/Accion2',''],
                 ['Accion3',    '/Accion3',''],
             ]
         ],
-        // Grupo: Grupo2
+        // Resultados: Hojas de trabajo, introd. por pruebas, pacientes, por hojas. Validar
         [
-            'Grupo2',
+            'Resultados',
             [
-                ['Accion1',    '/Accion1','permiso para accion1'],
-                ['Accion2',    '/Accion2',''],
-                ['Accion3',    '/Accion3',''],
+                ['Accion1',    '/Accion1','Resultados'],
+                ['Accion2',    '/Accion2','Resultados'],
+                ['Accion3',    '/Accion3','Resultados'],
+            ]
+        ],
+        // Configuración: ficheros maestros
+        [
+            'Configuración',
+            [
+                ['Áreas',                       '/Areas',           'Configurar'],
+                ['Pruebas',                     '/Pruebas',         'Configurar'],
+                ['Compañías/clínicas',          '/Cias',            'Configurar'],
+                ['Especies',                    '/Especies',        'Configurar'],
+                ['Perfiles',    '/Accion3',''],
             ]
         ],
         // Grupo: Administración
         [
             'Administración',
             [
-                ['Usuarios',   'usuarios',    'administrar'],
-                ['Grupos',     'grupos',      'administrar'],
-                ['Permisos',   'permisos',    'administrar'],
+                ['Usuarios',   'usuarios',    'Administrar'],
+                ['Grupos',     'grupos',      'Administrar'],
+                ['Permisos',   'permisos',    'Administrar'],
             ]
         ],
     ];

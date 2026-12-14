@@ -1,5 +1,7 @@
+CI_ENVIRONMENT = development
+#CI_ENVIRONMENT = production
 database.default.hostname = localhost
-database.default.database = demo
+database.default.database = Microlab
 database.default.username = software
 database.default.password = occipital
 database.default.DBDriver = Postgre
