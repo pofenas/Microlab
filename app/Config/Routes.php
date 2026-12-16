@@ -13,7 +13,8 @@ $routes->get('logout', static function ()
         return redirect()->to('/main');
     });
 
-$crudControllers = [
+$crudControllers = 
+ [
     ['nombre' => 'Grupos',      'mtm' => 'mtm'],
     ['nombre' => 'Permisos',    'mtm' => ''],
     ['nombre' => 'Usuarios',    'mtm' => ''],
@@ -23,10 +24,12 @@ $crudControllers = [
     ['nombre' => 'Especies',    'mtm' => ''],
 
     // añade aquí el resto
-];
+ ];
 
 foreach ($crudControllers as $item)
-{
+
+
+ {
     $controller = $item['nombre'];
     $uri        = $item['uri'] ?? strtolower($controller);
 
@@ -43,4 +46,17 @@ foreach ($crudControllers as $item)
                 $routes->post('remove', $controller . '::manyToManyRemove');
             });
     }
-}
+ }
+// INPAC
+    $routes->get('inpac', 'Inpac::index');
+
+    $routes->get('filiaciones/ajax/buscar', 'Ajax\FiliacionesAjax::buscar');
+    $routes->get('filiaciones/ajax/detalle', 'Ajax\FiliacionesAjax::detalle');
+    $routes->post('filiaciones/ajax/crear', 'Ajax\FiliacionesAjax::crear');
+    $routes->post('filiaciones/ajax/actualizar', 'Ajax\FiliacionesAjax::actualizar');
+
+    $routes->get('analiticas/ajax/pendientes', 'Ajax\AnaliticasAjax::pendientes');
+    $routes->post('analiticas/ajax/crear', 'Ajax\AnaliticasAjax::crear');
+    $routes->post('analiticas/ajax/actualizar', 'Ajax\AnaliticasAjax::actualizar');
+
+    

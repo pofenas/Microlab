@@ -24,7 +24,6 @@ CREATE TABLE public.histanal (
     id_filiaciones  integer,
     numdia          integer,
     medico1         character varying(30),
-    diario          boolean,
     observaciones   character varying(250),
     etiqueta        character(10),
     id_cia          integer,
@@ -40,13 +39,13 @@ CREATE TABLE public.histanal (
 
 INSERT INTO public.histanal (
     id_histanal, hora, lugar, id_filiaciones, numdia, medico1,
-    diario, observaciones, etiqueta, id_cia, fecha, validada, facturado
+    observaciones, etiqueta, id_cia, fecha, validada, facturado
 )
 SELECT
     h.id,
     h.hora, h.lugar,
     CASE WHEN f.id_filiaciones IS NOT NULL THEN h.id_fil ELSE NULL END,
-    h.numdia, h.medico1, h.diario, h.observaciones, h.etiqueta,
+    h.numdia, h.medico1, h.observaciones, h.etiqueta,
     COALESCE(c.id_cia, 37),
     h.fecha, h.validada, h.facturado
 FROM foxpro."histanal" h
