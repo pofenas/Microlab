@@ -145,7 +145,7 @@
     font-style: italic;
 }
 .inpac--fijado .inpac__buscador,
-.inpac--fijado .inpac__coincidencias
+.inpac--fijado #inpac__coincidencias
 {
     display: none;
 }
@@ -241,4 +241,98 @@
 {
     border-color: #d9534f !important;
     box-shadow: 0 0 0 3px rgba(217, 83, 79, 0.15);
+}
+.inpac__cuerpo--analitica
+{
+    grid-template-columns: 2fr 1fr;
+}
+
+.inpac__prueba-entrada
+{
+    margin-top: 1rem;
+}
+
+.inpac__prueba-campo
+{
+    position: relative;
+}
+
+.inpac__prueba-entrada label
+{
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #3a4750;
+    margin-bottom: 0.25rem;
+}
+
+.inpac__prueba-entrada input
+{
+    width: 100%;
+    padding: 0.5rem 0.65rem;
+    border: 1px solid #c4c9d0;
+    border-radius: 6px;
+    font-size: 0.95rem;
+}
+
+.inpac__prueba-entrada input:disabled
+{
+    background: #f2f4f7;
+    color: #9aa4b1;
+}
+
+.inpac__lista--desplegable
+{
+    position: absolute;
+    z-index: 30;
+    top: 100%;
+    left: 0;
+    right: 0;
+    margin-top: 4px;
+    background: #fff;
+    border: 1px solid #c4c9d0;
+    border-radius: 6px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+    max-height: 320px;
+    overflow-y: auto;
+}
+
+.inpac__item--prueba
+{
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.inpac__item--prueba > div
+{
+    display: flex;
+    flex-direction: column;
+}
+
+.inpac__papelera
+{
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 1rem;
+    color: #b23b3b;
+    padding: 0.2rem 0.4rem;
+    border-radius: 4px;
+}
+
+.inpac__papelera:hover
+{
+    background: #fbeaea;
+}
+.inpac__item--conresultados
+{
+    background: #e8f5e9;
+    border-left: 3px solid #43a047;
+}
+
+.inpac__item--validada
+{
+    background: #e3f0fd;
+    border-left: 3px solid #1e6fc4;
 }

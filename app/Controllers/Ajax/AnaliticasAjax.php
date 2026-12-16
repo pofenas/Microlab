@@ -2,6 +2,7 @@
 
 namespace App\Controllers\Ajax;
 
+use App\Models\Diapru;
 use App\Models\Histanal;
 use CodeIgniter\Controller;
 
@@ -68,4 +69,29 @@ class AnaliticasAjax extends Controller
 
         return $this->response->setJSON(['ok' => true]);
      }
+    public function eliminar()
+     {
+        $idHistanal = (int) $this->request->getPost('id_histanal');
+
+        if ($idHistanal <= 0)
+         {
+            return $this->response->setJSON(['ok' => false, 'error' => 'Parámetros no válidos'])->setStatusCode(400);
+         }
+
+        $db = db_connect();
+        $db->transStart();
+
+        (new Diapru())->where('id_histanal', $idHistanal)->delete();
+        (new Histanal())->delete($idHistanal);
+
+        $db->transComplete();
+
+        if ($db->transStatus() === false)
+         {
+            return $this->response->setJSON(['ok' => false, 'error' => 'No se pudo eliminar la analítica'])->setStatusCode(500);
+         }
+
+        return $this->response->setJSON(['ok' => true]);
+     }
+
 }

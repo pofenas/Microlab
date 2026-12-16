@@ -58,5 +58,8 @@ foreach ($crudControllers as $item)
     $routes->get('analiticas/ajax/pendientes', 'Ajax\AnaliticasAjax::pendientes');
     $routes->post('analiticas/ajax/crear', 'Ajax\AnaliticasAjax::crear');
     $routes->post('analiticas/ajax/actualizar', 'Ajax\AnaliticasAjax::actualizar');
-
-    
+    $routes->get('pruebas/ajax/lista', 'Ajax\PruebasAjax::lista');
+    $routes->get('pruebas/ajax/resolver', 'Ajax\PruebasAjax::resolver');
+    $routes->get('pruebas/ajax/existentes', 'Ajax\PruebasAjax::existentes');
+    $routes->post('pruebas/ajax/guardar', 'Ajax\PruebasAjax::guardar');
+    $routes->post('analiticas/ajax/eliminar', 'Ajax\AnaliticasAjax::eliminar');

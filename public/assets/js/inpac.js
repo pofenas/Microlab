@@ -8,50 +8,72 @@
         return;
      }
 
-    const modo          = raiz.dataset.modo || 'edicion';
-    const urlBuscar     = raiz.dataset.urlBuscar;
-    const urlDetalle    = raiz.dataset.urlDetalle;
-    const urlCrear      = raiz.dataset.urlCrear;
-    const urlActualizar = raiz.dataset.urlActualizar;
-    const urlContinuar  = raiz.dataset.urlContinuar;
+    const modo = raiz.dataset.modo || 'edicion';
 
-    const buscador      = document.getElementById('inpac-buscador');
-    const coincidencias = document.getElementById('inpac-coincidencias');
-    const lista         = document.getElementById('inpac-lista');
-    const form          = document.getElementById('inpac-form');
-    const btnForzar     = document.getElementById('inpac-forzar');
-    const btnConforme   = document.getElementById('inpac-conforme');
-
-
-    const inputApellidos = document.getElementById('inpac-apellidos');
-    const inputNombre    = document.getElementById('inpac-nombre');
-    const inputTelefono  = document.getElementById('inpac-telefono');
-    
+    const urlBuscar             = raiz.dataset.urlBuscar;
+    const urlDetalle            = raiz.dataset.urlDetalle;
+    const urlCrear              = raiz.dataset.urlCrear;
+    const urlActualizar         = raiz.dataset.urlActualizar;
+    const urlContinuar          = raiz.dataset.urlContinuar;
     const urlPendientes         = raiz.dataset.urlPendientes;
     const urlCrearAnalitica     = raiz.dataset.urlCrearAnalitica;
     const urlActualizarAnalitica = raiz.dataset.urlActualizarAnalitica;
+    const urlPruebasLista       = raiz.dataset.urlPruebasLista;
+    const urlPruebasResolver    = raiz.dataset.urlPruebasResolver;
+    const urlPruebasExistentes  = raiz.dataset.urlPruebasExistentes;
+    const urlPruebasGuardar     = raiz.dataset.urlPruebasGuardar;
+    const urlEliminarAnalitica = raiz.dataset.urlEliminarAnalitica;
 
-    const pasoAnaliticas   = document.getElementById('inpac-paso-analiticas');
-    const pasoHistanal     = document.getElementById('inpac-paso-histanal');
-    const listaAnaliticas  = document.getElementById('inpac-analiticas-lista');
-    const btnNuevaAnalitica = document.getElementById('inpac-nueva-analitica');
-    const formHistanal     = document.getElementById('inpac-histanal-form');
-    const btnHistanalConforme = document.getElementById('inpac-histanal-conforme');
+    const buscador       = document.getElementById('inpac-buscador');
+    const coincidencias  = document.getElementById('inpac-coincidencias');
+    const lista          = document.getElementById('inpac-lista');
+    const form           = document.getElementById('inpac-form');
+    const btnForzar      = document.getElementById('inpac-forzar');
+    const btnConforme    = document.getElementById('inpac-conforme');
+    const banner         = document.getElementById('inpac-paciente-actual');
 
-    const banner = document.getElementById('inpac-paciente-actual');
+    const inputApellidos = document.getElementById('inpac-apellidos');
+    const inputNombre    = document.getElementById('inpac-nombre');
+    
+    const pasoAnaliticas     = document.getElementById('inpac-paso-analiticas');
+    const listaAnaliticas    = document.getElementById('inpac-analiticas-lista');
+    const btnNuevaAnalitica  = document.getElementById('inpac-nueva-analitica');
+    const pasoHistanal       = document.getElementById('inpac-paso-histanal');
+    const formHistanal       = document.getElementById('inpac-histanal-form');
 
-    let analiticas       = [];
-    let indiceAnalitica  = -1;
-    let idHistanalActual = null;
+    const pruebaInput        = document.getElementById('inpac-prueba-input');
+    const pruebaLista        = document.getElementById('inpac-pruebas-lista');
+    const pruebaSel          = document.getElementById('inpac-pruebas-sel');
+    const btnConformePruebas = document.getElementById('inpac-conforme-pruebas');
 
+        const camposMayusculas = [
+        inputApellidos,
+        inputNombre,
+        form.querySelector('[data-campo="apellidos"]'),
+        form.querySelector('[data-campo="nombre"]'),
+    ];
 
-    let items        = [];
-    let indice       = -1;
-    let temporizador = null;
-    let abortBuscar  = null;
-    let abortDetalle = null;
-    let idActual     = null;
-    let fijado       = false;
+    camposMayusculas.forEach((campo) =>
+     {
+        campo.addEventListener('input', aMayusculas);
+     });
+
+    let items             = [];
+    let indice            = -1;
+    let temporizador      = null;
+    let abortBuscar       = null;
+    let abortDetalle      = null;
+    let idActual          = null;
+    let fijado            = false;
+
+    let analiticas        = [];
+    let indiceAnalitica   = -1;
+    let idHistanalActual  = null;
+
+    let pruebasSeleccionadas = [];
+    let catalogoPruebas      = null;
+    let indicePrueba         = -1;
+    let listaPruebaAbierta   = false;
 
     if (modo === 'seleccion')
      {
@@ -60,17 +82,33 @@
 
     inputApellidos.addEventListener('input', alEscribir);
     inputNombre.addEventListener('input', alEscribir);
-    inputTelefono.addEventListener('input', alEscribir);
     inputApellidos.addEventListener('keydown', alPulsarTecla);
+    inputNombre.addEventListener('keydown', alPulsarTecla);
+
     btnForzar.addEventListener('click', () => nuevoPaciente(true));
     btnConforme.addEventListener('click', continuar);
+    btnNuevaAnalitica.addEventListener('click', () => abrirHistanalNuevo());
+
+    listaAnaliticas.addEventListener('keydown', alPulsarAnalitica);
 
     form.querySelectorAll('[data-campo]').forEach((campo) =>
      {
         campo.addEventListener('change', () => alCambiarCampo(campo));
      });
 
+    formHistanal.querySelectorAll('[data-hcampo]').forEach((campo) =>
+     {
+        campo.addEventListener('change', () => alCambiarHistanal(campo));
+     });
+
+    pruebaInput.addEventListener('input', alEscribirPrueba);
+    pruebaInput.addEventListener('keydown', alPulsarPrueba);
+    btnConformePruebas.addEventListener('click', guardarPruebas);
+
     habilitarFicha(false);
+    habilitarHistanal(false);
+
+    // ── Paso 1: paciente ────────────────────────────────────────
 
     function alEscribir()
      {
@@ -103,7 +141,6 @@
         const params = new URLSearchParams();
         params.append('apellidos', apellidos);
         params.append('nombre', inputNombre.value.trim());
-        params.append('telefono', inputTelefono.value.trim());
 
         fetch(urlBuscar + '?' + params.toString(), { signal: abortBuscar.signal, headers: { 'X-Requested-With': 'XMLHttpRequest' } })
             .then((resp) => resp.json())
@@ -140,7 +177,6 @@
          {
             const li = document.createElement('li');
             li.className = 'inpac__item';
-            li.dataset.indice = i;
 
             const ap = document.createElement('span');
             ap.className = 'inpac__item-apellidos';
@@ -235,45 +271,44 @@
         banner.hidden = (texto === '');
      }
 
-    function alPulsarTecla(e)
+function alPulsarTecla(e)
+ {
+    if (e.key === 'ArrowDown')
      {
-        if (fijado)
-         {
-            return;
-         }
+        e.preventDefault();
 
-        if (e.key === 'ArrowDown')
+        if (items.length)
          {
-            e.preventDefault();
-            if (items.length === 0)
-             {
-                return;
-             }
-            seleccionar(Math.min(indice + 1, items.length - 1));
+            indice = Math.min(indice + 1, items.length - 1);
+            resaltar(indice);
+            cargarDetalle(items[indice].id_filiaciones);
          }
-        else if (e.key === 'ArrowUp')
-         {
-            e.preventDefault();
-            if (items.length === 0)
-             {
-                return;
-             }
-            seleccionar(Math.max(indice - 1, 0));
-         }
-        else if (e.key === 'Enter')
-         {
-            e.preventDefault();
+    }
+    else if (e.key === 'ArrowUp')
+     {
+        e.preventDefault();
 
-            if (indice >= 0 && items[indice])
-             {
-                fijarExistente(items[indice]);
-             }
-            else if (modo === 'edicion')
-             {
-                nuevoPaciente(false);
-             }
+        if (items.length)
+         {
+            indice = Math.max(indice - 1, 0);
+            resaltar(indice);
+            cargarDetalle(items[indice].id_filiaciones);
          }
-     }
+    }
+    else if (e.key === 'Enter')
+     {
+        e.preventDefault();
+
+        if (items.length > 0 && indice >= 0)
+         {
+            fijarExistente(items[indice]);
+         }
+        else
+         {
+            nuevoPaciente(false, (e.target === inputNombre));
+         }
+    }
+ }
 
     function fijarExistente(item)
      {
@@ -287,7 +322,7 @@
          }
      }
 
-    function nuevoPaciente(desdeForzar)
+    function nuevoPaciente(desdeForzar, enfocarTelefonoAlCrear)
      {
         idActual = null;
         fijar();
@@ -295,7 +330,6 @@
 
         form.querySelector('[data-campo="apellidos"]').value = inputApellidos.value.trim();
         form.querySelector('[data-campo="nombre"]').value    = inputNombre.value.trim();
-        form.querySelector('[data-campo="telefono"]').value  = inputTelefono.value.trim();
 
         actualizarBanner();
 
@@ -304,18 +338,18 @@
             form.querySelector('[data-campo="apellidos"]').focus();
          }
 
-        crearPaciente();
+        crearPaciente(enfocarTelefonoAlCrear);
      }
 
     function fijar()
      {
         fijado = true;
         raiz.classList.add('inpac--fijado');
-        buscador.style.display = 'none';
+        buscador.style.display     = 'none';
         coincidencias.style.display = 'none';
      }
 
-    function crearPaciente()
+    function crearPaciente(enfocarTelefonoAlCrear)
      {
         const datos = new FormData();
         datos.append('apellidos', form.querySelector('[data-campo="apellidos"]').value.trim());
@@ -330,6 +364,11 @@
                 if (json.ok)
                  {
                     idActual = json.filiacion.id_filiaciones;
+
+                    if (enfocarTelefonoAlCrear)
+                     {
+                        enfocarTelefono();
+                     }
                  }
                 else
                  {
@@ -392,40 +431,7 @@
          });
      }
 
-    function csrf(datos)
-     {
-        const input = document.querySelector('input[name^="csrf_"]');
-        if (input)
-         {
-            datos.append(input.name, input.value);
-         }
-     }
-    listaAnaliticas.addEventListener('keydown', (e) =>
-     {
-        if (e.key === 'ArrowDown')
-         {
-            e.preventDefault();
-            moverAnalitica(1);
-         }
-        else if (e.key === 'ArrowUp')
-         {
-            e.preventDefault();
-            moverAnalitica(-1);
-         }
-        else if (e.key === 'Enter')
-         {
-            e.preventDefault();
-            confirmarAnalitica();
-         }
-     });
-
-    btnNuevaAnalitica.addEventListener('click', () => abrirHistanalNuevo());
-    btnHistanalConforme.addEventListener('click', continuarPruebas);
-
-    formHistanal.querySelectorAll('[data-hcampo]').forEach((campo) =>
-     {
-        campo.addEventListener('change', () => alCambiarHistanal(campo));
-     });
+    // ── Paso 2: analíticas pendientes ───────────────────────────
 
     function cargarPendientes(idFiliaciones)
      {
@@ -456,7 +462,6 @@
          {
             const li = document.createElement('li');
             li.className = 'inpac__item';
-            li.dataset.indice = i;
 
             const cabecera = document.createElement('span');
             cabecera.className = 'inpac__item-apellidos';
@@ -500,16 +505,23 @@
          }
      }
 
-    function moverAnalitica(delta)
+    function alPulsarAnalitica(e)
      {
-        if (analiticas.length === 0)
+        if (e.key === 'ArrowDown')
          {
-            return;
+            e.preventDefault();
+            seleccionarAnalitica(Math.min(indiceAnalitica + 1, analiticas.length - 1));
          }
-
-        let destino = indiceAnalitica + delta;
-        destino = Math.max(0, Math.min(destino, analiticas.length - 1));
-        seleccionarAnalitica(destino);
+        else if (e.key === 'ArrowUp')
+         {
+            e.preventDefault();
+            seleccionarAnalitica(Math.max(indiceAnalitica - 1, 0));
+         }
+        else if (e.key === 'Enter')
+         {
+            e.preventDefault();
+            confirmarAnalitica();
+         }
      }
 
     function confirmarAnalitica()
@@ -522,13 +534,17 @@
 
     function mostrarPaso(paso)
      {
-        form.style.display        = 'none';
-        buscador.style.display    = 'none';
+        raiz.classList.remove('inpac--fijado');
+
+        form.style.display          = 'none';
+        buscador.style.display      = 'none';
         coincidencias.style.display = 'none';
 
         pasoAnaliticas.hidden = paso !== 'analiticas';
         pasoHistanal.hidden   = paso !== 'histanal';
      }
+
+    // ── Paso 3: analítica (histanal) y pruebas ──────────────────
 
     function abrirHistanalExistente(a)
      {
@@ -536,6 +552,8 @@
         mostrarPaso('histanal');
         rellenarHistanal(a);
         habilitarHistanal(true);
+        actualizarEstadoPruebas();
+        cargarPruebasExistentes(a.id_histanal);
         formHistanal.querySelector('[data-hcampo="lugar"]').focus();
      }
 
@@ -545,6 +563,9 @@
         mostrarPaso('histanal');
         limpiarHistanal();
         habilitarHistanal(true);
+        pruebasSeleccionadas = [];
+        pintarSeleccionadas();
+        actualizarEstadoPruebas();
         crearAnalitica();
      }
 
@@ -562,6 +583,7 @@
                  {
                     idHistanalActual = json.analitica.id_histanal;
                     rellenarHistanal(json.analitica);
+                    actualizarEstadoPruebas();
                     formHistanal.querySelector('[data-hcampo="lugar"]').focus();
                  }
                 else
@@ -635,29 +657,368 @@
                  }
              })
             .catch((err) => console.error('Error al guardar la analítica:', err));
+
+        actualizarEstadoPruebas();
      }
 
-    function continuarPruebas()
+    function actualizarEstadoPruebas()
+     {
+        const etiqueta = formHistanal.querySelector('[data-hcampo="etiqueta"]').value.trim();
+        const cia      = formHistanal.querySelector('[data-hcampo="id_cia"]').value;
+
+        pruebaInput.disabled = ! (etiqueta !== '' && cia !== '');
+     }
+
+    function alEscribirPrueba()
+     {
+        if (pruebaInput.value.trim() === '?')
+         {
+            abrirListaPruebas();
+         }
+        else
+         {
+            cerrarListaPruebas();
+         }
+     }
+
+    function alPulsarPrueba(e)
+     {
+        if (listaPruebaAbierta)
+         {
+            if (e.key === 'ArrowDown')
+             {
+                e.preventDefault();
+                resaltarPrueba(Math.min(indicePrueba + 1, catalogoPruebas.length - 1));
+             }
+            else if (e.key === 'ArrowUp')
+             {
+                e.preventDefault();
+                resaltarPrueba(Math.max(indicePrueba - 1, 0));
+             }
+            else if (e.key === 'Enter')
+             {
+                e.preventDefault();
+                confirmarPruebaLista();
+             }
+            else if (e.key === 'Escape')
+             {
+                e.preventDefault();
+                cerrarListaPruebas();
+             }
+
+            return;
+         }
+
+        if (e.key === 'Enter')
+         {
+            e.preventDefault();
+            resolverPrueba();
+         }
+     }
+
+    function resolverPrueba()
+     {
+        const q = pruebaInput.value.trim();
+
+        const esNum  = /^\d{1,3}$/.test(q);
+        const esAlfa = /^[A-Za-z]{3}$/.test(q);
+
+        if (! esNum && ! esAlfa)
+         {
+            return;
+         }
+
+        fetch(urlPruebasResolver + '?q=' + encodeURIComponent(q), { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+            .then((resp) => resp.json())
+            .then((json) =>
+             {
+                if (json.ok && json.prueba)
+                 {
+                    agregarPrueba(json.prueba);
+                 }
+
+                pruebaInput.value = '';
+                pruebaInput.focus();
+             })
+            .catch((err) => console.error('Error al resolver la prueba:', err));
+     }
+
+    function abrirListaPruebas()
+     {
+        if (catalogoPruebas)
+         {
+            pintarListaPruebas();
+            return;
+         }
+
+        fetch(urlPruebasLista, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+            .then((resp) => resp.json())
+            .then((json) =>
+             {
+                catalogoPruebas = json.items || [];
+                pintarListaPruebas();
+             })
+            .catch((err) => console.error('Error al cargar el catálogo de pruebas:', err));
+     }
+
+    function pintarListaPruebas()
+     {
+        pruebaLista.innerHTML = '';
+        indicePrueba = -1;
+
+        catalogoPruebas.forEach((p, i) =>
+         {
+            const li = document.createElement('li');
+            li.className = 'inpac__item';
+
+            const n = document.createElement('span');
+            n.className = 'inpac__item-apellidos';
+            n.textContent = p.nombre;
+
+            const c = document.createElement('span');
+            c.className = 'inpac__item-resto';
+            c.textContent = (p.codigoalfa || '').trim() + ' · ' + p.copru;
+
+            li.appendChild(n);
+            li.appendChild(c);
+            li.addEventListener('click', () =>
+             {
+                resaltarPrueba(i);
+                confirmarPruebaLista();
+             });
+            pruebaLista.appendChild(li);
+         });
+
+        pruebaLista.hidden = false;
+        listaPruebaAbierta = true;
+        resaltarPrueba(0);
+     }
+
+    function resaltarPrueba(i)
+     {
+        if (i < 0 || i >= catalogoPruebas.length)
+         {
+            return;
+         }
+
+        indicePrueba = i;
+        const filas = pruebaLista.querySelectorAll('.inpac__item');
+        filas.forEach((li) => li.classList.remove('inpac__item--activo'));
+
+        if (filas[i])
+         {
+            filas[i].classList.add('inpac__item--activo');
+            filas[i].scrollIntoView({ block: 'nearest' });
+         }
+     }
+
+    function confirmarPruebaLista()
+     {
+        if (indicePrueba >= 0 && catalogoPruebas[indicePrueba])
+         {
+            agregarPrueba(catalogoPruebas[indicePrueba]);
+         }
+
+        cerrarListaPruebas();
+        pruebaInput.value = '';
+        pruebaInput.focus();
+     }
+
+    function cerrarListaPruebas()
+     {
+        pruebaLista.hidden = true;
+        listaPruebaAbierta = false;
+        indicePrueba = -1;
+     }
+
+    function agregarPrueba(p)
+     {
+        if (pruebasSeleccionadas.some((x) => Number(x.copru) === Number(p.copru)))
+         {
+            return;
+         }
+
+        pruebasSeleccionadas.push({
+            copru: p.copru,
+            id_prueba: p.id_prueba,
+            codigoalfa: p.codigoalfa,
+            nombre: p.nombre,
+            tiene_resultados: false,
+            validada: false,
+         });
+
+        pintarSeleccionadas();
+
+        const ultima = pruebaSel.lastElementChild;
+        if (ultima)
+         {
+            ultima.scrollIntoView({ block: 'nearest' });
+         }
+     }
+
+    function pintarSeleccionadas()
+     {
+        pruebaSel.innerHTML = '';
+
+        pruebasSeleccionadas.forEach((p, i) =>
+         {
+            const li = document.createElement('li');
+            li.className = 'inpac__item inpac__item--prueba';
+
+            if (p.validada)
+             {
+                li.classList.add('inpac__item--validada');
+             }
+            else if (p.tiene_resultados)
+             {
+                li.classList.add('inpac__item--conresultados');
+             }
+
+            const datos = document.createElement('div');
+
+            const n = document.createElement('span');
+            n.className = 'inpac__item-apellidos';
+            n.textContent = p.nombre;
+
+            const c = document.createElement('span');
+            c.className = 'inpac__item-resto';
+            c.textContent = (p.codigoalfa || '').trim() + ' · ' + p.copru;
+
+            datos.appendChild(n);
+            datos.appendChild(c);
+
+            const basura = document.createElement('button');
+            basura.type = 'button';
+            basura.className = 'inpac__papelera';
+            basura.title = 'Quitar prueba';
+            basura.innerHTML = '&#128465;';
+            basura.addEventListener('click', () =>
+             {
+                pruebasSeleccionadas.splice(i, 1);
+                pintarSeleccionadas();
+             });
+
+            li.appendChild(datos);
+            li.appendChild(basura);
+            pruebaSel.appendChild(li);
+         });
+     }
+
+    function cargarPruebasExistentes(idHistanal)
+     {
+        pruebasSeleccionadas = [];
+        pintarSeleccionadas();
+
+        fetch(urlPruebasExistentes + '?id_histanal=' + encodeURIComponent(idHistanal), { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+            .then((resp) => resp.json())
+            .then((json) =>
+             {
+                pruebasSeleccionadas = (json.items || []).map((p) =>
+                 {
+                    return {
+                        copru: p.copru,
+                        id_prueba: p.id_prueba,
+                        codigoalfa: p.codigoalfa,
+                        nombre: p.nombre,
+                        tiene_resultados: (p.tiene_resultados === true || p.tiene_resultados === 't'),
+                        validada: (p.validada === true || p.validada === 't'),
+                     };
+                 });
+
+                pintarSeleccionadas();
+             })
+            .catch((err) => console.error('Error al cargar pruebas existentes:', err));
+     }
+
+    function guardarPruebas()
      {
         if (! idHistanalActual)
          {
             return;
          }
 
-        const etiqueta = formHistanal.querySelector('[data-hcampo="etiqueta"]');
-
-        if (etiqueta.value.trim() === '')
+        if (pruebasSeleccionadas.length === 0)
          {
-            etiqueta.focus();
-            etiqueta.classList.add('inpac__campo--error');
+            const confirmado = window.confirm('No has seleccionado ninguna prueba. ¿Deseas eliminar toda la analítica?');
+
+            if (confirmado)
+             {
+                eliminarAnalitica(idHistanalActual);
+             }
+
             return;
          }
 
-        etiqueta.classList.remove('inpac__campo--error');
+        const datos = new FormData();
+        datos.append('id_histanal', idHistanalActual);
 
-        // Siguiente paso: pruebas y resultados de la analítica.
-        console.log('Continuar con pruebas de la analítica', idHistanalActual);
+        pruebasSeleccionadas.forEach((p) =>
+         {
+            datos.append('copru[]', p.copru);
+         });
+
+        csrf(datos);
+
+        fetch(urlPruebasGuardar, { method: 'POST', body: datos, headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+            .then((resp) => resp.json())
+            .then((json) =>
+             {
+                if (json.ok)
+                 {
+                    window.location.reload();
+                 }
+                else
+                 {
+                    console.error('No se pudieron guardar las pruebas:', json.error);
+                 }
+             })
+            .catch((err) => console.error('Error al guardar las pruebas:', err));
      }
- 
- 
+
+    function csrf(datos)
+     {
+        const input = document.querySelector('input[name^="csrf_"]');
+        if (input)
+         {
+            datos.append(input.name, input.value);
+         }
+     }
+    function eliminarAnalitica(idHistanal)
+     {
+        const datos = new FormData();
+        datos.append('id_histanal', idHistanal);
+        csrf(datos);
+
+        fetch(urlEliminarAnalitica, { method: 'POST', body: datos, headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+            .then((resp) => resp.json())
+            .then((json) =>
+             {
+                if (json.ok)
+                 {
+                    window.location.reload();
+                 }
+                else
+                 {
+                    console.error('No se pudo eliminar la analítica:', json.error);
+                 }
+             })
+            .catch((err) => console.error('Error al eliminar la analítica:', err));
+     }     
+    function aMayusculas(e)
+     {
+        const input = e.target;
+        const posicion = input.selectionStart;
+
+        input.value = input.value.toUpperCase();
+        input.setSelectionRange(posicion, posicion);
+     }
+    function enfocarTelefono()
+     {
+        const tel = form.querySelector('[data-campo="telefono"]');
+
+        if (tel)
+         {
+            tel.focus();
+         }
+     }  
    })();
