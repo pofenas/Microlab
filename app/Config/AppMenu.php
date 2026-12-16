@@ -31,9 +31,9 @@ class AppMenu extends BaseConfig
         [
             'Pacientes',
             [
-                ['Introducción',    '/Accion1','Introducir'],
-                ['Accion2',    '/Accion2',''],
-                ['Accion3',    '/Accion3',''],
+                ['Introducción',    '/Inpac',         'Introducir'],    // introduccion standard (en el laboratorio)
+                ['Accion2',         '/Accion2',''],
+                ['Accion3',         '/Accion3',''],
             ]
         ],
         // Resultados: Hojas de trabajo, introd. por pruebas, pacientes, por hojas. Validar

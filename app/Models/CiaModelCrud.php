@@ -5,7 +5,7 @@ namespace App\Models;
 class CiaModelCrud extends CrudModel
 {
     protected $table      = 'cias';
-    protected $primaryKey = 'id';
+    protected $primaryKey = 'id_cia';
 
     protected $allowedFields = [
         'nombre',

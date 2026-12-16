@@ -4,13 +4,13 @@ use CodeIgniter\Router\RouteCollection;
 
 /** @var RouteCollection $routes */
 $routes->setDefaultNamespace('App\Controllers');
-$routes->setDefaultController('Demo');
+$routes->setDefaultController('Main');
 $routes->setDefaultMethod('index');
 
 $routes->get('logout', static function ()
     {
         session()->destroy();
-        return redirect()->to('/demo');
+        return redirect()->to('/main');
     });
 
 $crudControllers = [

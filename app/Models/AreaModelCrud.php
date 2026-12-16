@@ -5,7 +5,7 @@ namespace App\Models;
 class AreaModelCrud extends CrudModel
 {
     protected $table      = 'areas';
-    protected $primaryKey = 'id';
+    protected $primaryKey = 'id_area';
 
     protected $allowedFields = ['nombre'];
 

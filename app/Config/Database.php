@@ -83,7 +83,7 @@ class Database extends Config
             'hostname'   => 'localhost',
             'username'   => 'software',
             'password'   => 'occipital',
-            'database'   => 'demo',
+            'database'   => 'Microlab',
             'schema'     => 'public',
             'DBDriver'   => 'Postgre',
             'DBPrefix'   => '',
